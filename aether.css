@@ -1,0 +1,98 @@
+/* AetherHub: flow animations + login + history. Uses the site's existing CSS variables. */
+@keyframes ahPage{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes ahRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes ahPop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes ahFlow{from{background-position:0% 50%}to{background-position:100% 50%}}
+@keyframes ahStripe{to{background-position:28px 0,0 0}}
+@keyframes ahSlide{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+
+/* page flow: fade-in on load, fade-out when leaving */
+main{animation:ahPage .6s cubic-bezier(.2,.8,.2,1) backwards}
+main,.nav{transition:opacity .25s ease,transform .25s ease,filter .25s ease}
+html.ah-leave main{opacity:0;transform:translateY(-10px);filter:blur(4px)}
+
+/* staggered reveal (JS sets --i). "backwards" keeps hover transforms working afterwards */
+[data-ah-i]{animation:ahRise .65s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*70ms)}
+
+/* flowing gradients */
+.hero h1 span{background:linear-gradient(100deg,var(--gold),#f3dc8a,var(--ind),#f3dc8a,var(--gold));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ahFlow 9s ease-in-out infinite alternate}
+.nav{position:sticky}
+.nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--gold),var(--ind),transparent);background-size:250% 100%;animation:ahFlow 7s linear infinite alternate;opacity:.7}
+.btn:not(.g){background:linear-gradient(110deg,var(--gold),#f6e29a,var(--gold));background-size:220% 100%}
+.btn:not(.g):hover{animation:ahFlow 1.1s linear infinite alternate}
+.bar i{background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.2) 0 8px,transparent 8px 16px),linear-gradient(90deg,var(--ind),var(--gold));background-size:28px 100%,100% 100%;animation:ahStripe 1.1s linear infinite}
+.pn:not([hidden]){animation:ahPop .4s cubic-bezier(.2,.8,.2,1) backwards}
+.logo b{display:inline-block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.logo:hover b{transform:rotate(180deg) scale(1.15)}
+
+/* nav buttons */
+.ib{display:inline-flex;align-items:center;gap:7px;position:relative}
+.ah-av{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--ind),var(--gold));color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;overflow:hidden;flex:none}
+.ah-av img{width:100%;height:100%;object-fit:cover}
+.ah-bd2{min-width:18px;height:18px;border-radius:9px;background:var(--gold);color:#1a1405;font-size:11px;font-weight:700;display:none;place-items:center;padding:0 5px}
+.ah-bd2.on{display:grid;animation:ahPop .3s both}
+.ah-nmx{max-width:90px;overflow:hidden;text-overflow:ellipsis}
+
+/* user menu */
+.ah-menu{position:fixed;z-index:60;right:16px;top:calc(56px + env(safe-area-inset-top,0px));width:min(260px,calc(100vw - 32px));background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:8px;box-shadow:0 18px 50px rgba(0,0,0,.35);opacity:0;transform:translateY(-6px) scale(.98);pointer-events:none;transition:.22s}
+.ah-menu.open{opacity:1;transform:none;pointer-events:auto}
+.ah-menu .who{padding:10px 12px;border-bottom:1px solid var(--bd);margin-bottom:6px}
+.ah-menu .who b{display:block}
+.ah-menu .who span{color:var(--mu);font-size:12px;word-break:break-all}
+.ah-menu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 12px;cursor:pointer}
+.ah-menu button:hover{background:var(--in)}
+
+/* modal */
+.ah-ov{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(5,6,10,.62);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .3s}
+.ah-ov.open{opacity:1;pointer-events:auto}
+.ah-box{position:relative;width:min(410px,100%);max-height:calc(100% - 8px);overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:26px 24px 22px;transform:translateY(18px) scale(.97);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.ah-ov.open .ah-box{transform:none}
+.ah-box::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--ind),var(--gold),var(--ind));background-size:200% 100%;animation:ahFlow 4s linear infinite alternate}
+.ah-x{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--bd);background:var(--in);cursor:pointer}
+.ah-box h2{font-size:22px;margin:4px 0 4px}
+.ah-g{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--bd);background:var(--in);border-radius:12px;padding:11px;cursor:pointer;font-weight:600;transition:.25s}
+.ah-g:hover{border-color:var(--gold);transform:translateY(-2px)}
+.ah-or{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:12px;margin:14px 0}
+.ah-or::before,.ah-or::after{content:"";flex:1;height:1px;background:var(--bd)}
+.ah-f label{margin-bottom:10px}
+.ah-f input{width:100%;background:var(--in);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-top:4px;outline:0}
+.ah-f input:focus{border-color:var(--ind)}
+.ah-nm{display:none}
+.ah-box[data-mode=up] .ah-nm{display:block;animation:ahSlide .3s both}
+.ah-box[data-mode=up] .ah-fg{display:none}
+.ah-er{min-height:18px;color:#ff7b7b;font-size:13px;margin:2px 0 8px}
+.ah-go{width:100%}
+.ah-go[disabled]{opacity:.6;cursor:wait}
+.ah-sw{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--mu)}
+.ah-lk{background:none;border:0;padding:0;color:var(--gold);cursor:pointer;font-weight:600}
+.ah-nt{margin:12px 0 0;font-size:12px;color:var(--mu)}
+
+/* history drawer */
+.ah-sc{position:fixed;inset:0;z-index:105;background:rgba(5,6,10,.5);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s}
+.ah-sc.open{opacity:1;pointer-events:auto}
+.ah-dr{position:fixed;top:0;right:0;bottom:0;z-index:110;width:min(430px,100%);display:flex;flex-direction:column;background:var(--card);border-left:1px solid var(--bd);transform:translateX(102%);transition:transform .45s cubic-bezier(.2,.8,.2,1);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.ah-dr.open{transform:none}
+.ah-dh{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 8px}
+.ah-dh h2{margin:0}
+.ah-dn{margin:0 18px 8px;padding:10px 12px;border-radius:12px;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.3);font-size:13px}
+.ah-dq{padding:4px 18px 10px}
+.ah-dq input{width:100%;background:var(--in);border:1px solid var(--bd);border-radius:99px;padding:8px 14px;outline:0}
+#ahList{list-style:none;margin:0;padding:0 18px;overflow:auto;flex:1}
+.ah-it{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd);animation:ahSlide .4s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*35ms)}
+.ah-ic{width:34px;height:34px;flex:none;border-radius:11px;background:var(--in);display:grid;place-items:center;color:var(--gold)}
+.ah-bdy{flex:1;min-width:0}
+.ah-tt{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:2px}
+.ah-tt time{font-size:11px;color:var(--mu)}
+.ah-bdy b{display:block;font-size:14px;word-break:break-word}
+.ah-bdy p{margin:2px 0 0;font-size:12px;color:var(--mu);word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ah-del{align-self:flex-start;border:0;background:none;color:var(--mu);cursor:pointer;border-radius:8px;width:26px;height:26px}
+.ah-del:hover{background:var(--in);color:#ff7b7b}
+.ah-empty{color:var(--mu);text-align:center;padding:40px 10px;font-size:14px}
+.ah-df{display:flex;gap:8px;padding:12px 18px}
+
+/* toast */
+.ah-toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:120;transform:translate(-50%,20px);background:var(--tx);color:var(--bg);border-radius:99px;padding:9px 18px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 32px);text-align:center}
+.ah-toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:520px){.ah-nmx{display:none}}
+@media(prefers-reduced-motion:reduce){main,.nav,.ah-box,.ah-dr{transition:none!important}.nav::after{animation:none!important}}
