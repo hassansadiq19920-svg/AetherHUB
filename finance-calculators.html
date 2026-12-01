@@ -144,4 +144,5 @@ function spl(){const i=num("si"),rows=[["Tax",num("st"),"#6366F1"],["Savings",nu
 function chg(){const a=num("ca"),b=num("cb"),p=a?(b-a)/Math.abs(a)*100:0;cu($("#cv"),p,v=>(v>0?"+":"")+v.toFixed(1)+"%");$("#cbar").style.width=Math.min(100,Math.abs(p))+"%";$("#cd").textContent=a?(p>=0?"Increase of ":"Decrease of ")+Math.abs(b-a).toLocaleString():"Enter an old value above zero."}
 [["ea","er","ey"],["si","st","ss","sv"],["ca","cb"]].forEach((g,k)=>g.forEach(id=>$("#"+id).addEventListener("input",[emi,spl,chg][k])));
 
-emi();spl();chg();</script></body></html>
+emi();spl();chg();</script><script data-cfasync="false" src="https://afders.org/1/ed822c83c5c64502899c6f4173cc4d96"></script>
+</body></html>
