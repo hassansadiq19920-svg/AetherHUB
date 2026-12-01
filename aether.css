@@ -96,3 +96,15 @@ html.ah-leave main{opacity:0;transform:translateY(-10px);filter:blur(4px)}
 
 @media(max-width:520px){.ah-nmx{display:none}}
 @media(prefers-reduced-motion:reduce){main,.nav,.ah-box,.ah-dr{transition:none!important}.nav::after{animation:none!important}}
+
+/* live banner slot (728x90, scales down on phones) */
+.ad.live{display:block;border:0;background:none;min-height:0;text-align:center;overflow:hidden}
+.ad.live small{display:block;font-size:11px;opacity:.6;margin-bottom:4px}
+.adc{width:100%;overflow:hidden;height:calc(90px*var(--s,1))}
+.adi{width:728px;height:90px;margin:0 auto;transform:scale(var(--s,1));transform-origin:0 0}
+
+/* email verification step */
+.ah-vf{display:none}
+.ah-box[data-mode=verify] .ah-vf{display:block;animation:ahSlide .3s both}
+.ah-box[data-mode=verify] :is(.ah-g,.ah-or,.ah-f,#ahGo,.ah-sw,.ah-nt){display:none}
+.ah-vs{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:13px}

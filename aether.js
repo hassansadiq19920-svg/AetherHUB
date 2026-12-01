@@ -1,7 +1,7 @@
 /* AetherHub: login, Google sign-in, saved history, flow animation. Config lives in config.js */
 (()=>{"use strict";
 const CFG=window.AH_CONFIG||{};
-let cloud=!!(CFG.firebase&&CFG.firebase.apiKey),fbAuth=null,fbDb=null,user=null,hist=[],saveT,lastFocus;
+let cloud=!!(CFG.firebase&&CFG.firebase.apiKey),fbAuth=null,fbDb=null,user=null,hist=[],saveT,lastFocus,pending=null;
 const MAX=200;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem("ah_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("ah_"+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem("ah_"+k)}catch(e){}}};
@@ -41,7 +41,7 @@ async function initFirebase(){
  const b="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
  await loadScript(b+"app-compat.js");await Promise.all([loadScript(b+"auth-compat.js"),loadScript(b+"firestore-compat.js")]);
  firebase.initializeApp(CFG.firebase);fbAuth=firebase.auth();fbDb=firebase.firestore();
- fbAuth.onAuthStateChanged(f=>applyUser(fromFb(f)));
+ fbAuth.onAuthStateChanged(f=>{pending=f&&!f.emailVerified?f:null;applyUser(pending?null:fromFb(f))});
 }
 const users=()=>LS.get("users",{});
 const newSalt=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
@@ -66,6 +66,7 @@ function build(){
  <label>Email<input id="ahE" type="email" autocomplete="email" inputmode="email"></label>
  <label>Password<input id="ahP" type="password" autocomplete="current-password" minlength="6"></label></div>
  <div class="ah-er" id="ahEr" role="alert"></div>
+ <div class="ah-vf"><button class="btn ah-go" type="button" id="ahVd">I've verified my email</button><div class="ah-vs"><button class="ah-lk" type="button" id="ahVr">Resend email</button><button class="ah-lk" type="button" id="ahVc">Use another email</button></div></div>
  <button class="btn ah-go" type="button" id="ahGo">Sign in</button>
  <div class="ah-sw"><span><span id="ahSwT">New here?</span> <button class="ah-lk" type="button" id="ahSw">Create account</button></span><button class="ah-lk ah-fg" type="button" id="ahFg">Forgot password?</button></div>
  <p class="ah-nt">${cloud?"Your history is saved to your account and follows you across devices.":"Accounts are saved on this device only."}</p></div>`;
@@ -90,6 +91,7 @@ function build(){
  $$("input",ov).forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter")submit()}));
  $("#ahGg").onclick=google;
  $("#ahFg").onclick=forgot;
+ $("#ahVd").onclick=verified;$("#ahVr").onclick=resend;$("#ahVc").onclick=async()=>{if(fbAuth)await fbAuth.signOut();pending=null;setMode("up")};
  sc.onclick=closeHist;$("#ahDx").onclick=closeHist;
  $("#ahDs").onclick=()=>{closeHist();openAuth()};
  $("#ahQ").addEventListener("input",renderHist);
@@ -103,7 +105,15 @@ function build(){
 }
 function setMode(m){box.dataset.mode=m;const up=m==="up";$("#ahT").textContent=up?"Create your account":"Welcome back";$("#ahS").textContent=up?"Free, takes ten seconds.":"Sign in to keep your history on your account.";$("#ahGo").textContent=up?"Create account":"Sign in";$("#ahSwT").textContent=up?"Already have an account?":"New here?";$("#ahSw").textContent=up?"Sign in":"Create account";$("#ahP").autocomplete=up?"new-password":"current-password";err("")}
 const err=m=>{$("#ahEr").textContent=m};
-function openAuth(m){lastFocus=document.activeElement;setMode(m||"in");ov.classList.add("open");setTimeout(()=>$(box.dataset.mode==="up"?"#ahN":"#ahE").focus(),120)}
+function showVerify(email){box.dataset.mode="verify";$("#ahT").textContent="Check your Gmail";$("#ahS").textContent="We sent a verification link to "+email+". Open it (check Spam too), then come back and tap the button below.";err("")}
+async function verified(){
+ const f=fbAuth&&fbAuth.currentUser;if(!f)return err("Please sign in again.");
+ err("");$("#ahVd").disabled=true;
+ try{await f.reload();if(f.emailVerified){await f.getIdToken(true);pending=null;await applyUser(fromFb(f));closeAuth();toast("Email verified. Welcome!")}else err("Not verified yet. Open the link in your email, then tap again.")}
+ catch(e){err(fe(e))}finally{$("#ahVd").disabled=false}
+}
+async function resend(){try{await fbAuth.currentUser.sendEmailVerification();err("");toast("Verification email sent again")}catch(e){err(fe(e))}}
+function openAuth(m){lastFocus=document.activeElement;if(pending)showVerify(pending.email);else setMode(m||"in");ov.classList.add("open");setTimeout(()=>{if(box.dataset.mode!=="verify")$(box.dataset.mode==="up"?"#ahN":"#ahE").focus()},120)}
 function closeAuth(){if(!ov.classList.contains("open"))return;ov.classList.remove("open");lastFocus&&lastFocus.focus&&lastFocus.focus()}
 const busy=b=>{$("#ahGo").disabled=b;$("#ahGg").disabled=b};
 async function submit(){
@@ -113,8 +123,8 @@ async function submit(){
  err("");busy(true);
  try{
   if(cloud){
-   if(up){const c=await fbAuth.createUserWithEmailAndPassword(email,pw);if(name)await c.user.updateProfile({displayName:name});await applyUser(fromFb(fbAuth.currentUser))}
-   else await fbAuth.signInWithEmailAndPassword(email,pw);
+   if(up){const c=await fbAuth.createUserWithEmailAndPassword(email,pw);if(name)await c.user.updateProfile({displayName:name});await c.user.sendEmailVerification();pending=c.user;showVerify(email);return}
+   const c=await fbAuth.signInWithEmailAndPassword(email,pw);if(!c.user.emailVerified){pending=c.user;showVerify(email);return}
   }else await applyUser(up?await lUp(name,email,pw):await lIn(email,pw));
   $("#ahP").value="";closeAuth();toast("Signed in as "+(user?user.name:email));
  }catch(e){err(fe(e))}finally{busy(false)}
@@ -167,6 +177,7 @@ function flow(){
   e.preventDefault();document.documentElement.classList.add("ah-leave");setTimeout(()=>{location.href=a.href},240);
  });
  window.addEventListener("pageshow",e=>{if(e.persisted)document.documentElement.classList.remove("ah-leave")});
+ const fit=()=>$$(".adc").forEach(c=>c.style.setProperty("--s",Math.min(1,c.clientWidth/728)));fit();window.addEventListener("resize",fit);
 }
 
 /* ---------- start ---------- */
