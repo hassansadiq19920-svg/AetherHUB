@@ -1,11 +1,9 @@
-/* AetherHub config.
-   Leave firebase empty = login works on-device only (demo) and Google button shows a setup note.
-   Paste your Firebase web-app keys below to turn on REAL email + Google login and cloud-saved history. See README.txt */
+/* AetherHub config. Firebase web keys are public by design; Firestore rules protect the data. */
 window.AH_CONFIG = {
   firebase: {
-    apiKey: "",
-    authDomain: "",   // e.g. your-project.firebaseapp.com
-    projectId: "",
-    appId: ""
+    apiKey: "AIzaSyBVXLCZ6HfJvT17Ij5Z1XhXHLDf01lUoJw",
+    authDomain: "aetherhub-b8d8c.firebaseapp.com",
+    projectId: "aetherhub-b8d8c",
+    appId: "1:128264837572:web:bc2b44002fccde6cbeec91"
   }
 };
